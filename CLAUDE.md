@@ -30,4 +30,3 @@ npx vitest run tests/due.test.ts -t '어제'   # 이름으로 테스트 1개
 - 구조 — 모듈, 메모리 저장소, 서버·화면 공용 코드, 오류 처리, 환경 변수: @docs/architecture.md
 - 테스트 작성 규칙: @docs/testing.md
 - 알림 메일 — outbox, 수동 실행, 끄는 법: @docs/notify.md
-- 문서와 코드가 어긋나는 곳: @docs/doc-code-gaps.md
