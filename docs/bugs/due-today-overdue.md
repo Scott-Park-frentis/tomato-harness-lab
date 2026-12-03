@@ -59,7 +59,7 @@
 
 | 후보 | 확인 방법 | 결과 | 판정 |
 |---|---|---|---|
-| A. 커밋 `126c30c` 가 `isOverdue` 를 날짜 문자열 비교(`due < toDateString(now)`)에서 시각 비교(`parseDate(due).getTime() < now.getTime()`)로 바꿨다 — 마감일 0시와 현재 시각을 비교하게 됐다 | `tasks/due.ts:28` 을 이전 식으로 1곳만 되돌리고 재현 테스트를 돌린다 | 미확인 — 코드 수정을 아직 하지 말라는 요청이라 저장소 코드는 바꾸지 않았다. 대신 `git show 126c30c^:tasks/due.ts` 를 저장소 밖 임시 폴더에 꺼내 같은 입력(마감 12-07)으로 불러 보니 당일 00:00:00.001 · 08:59 · 23:59 가 `false`, 다음 날 00:00 이 `true` 였다. 현재 코드는 넷 다 `true` 다 | 미판정 — 재현 테스트로 판정하지 않았다. 위 결과는 이 후보와 맞는다 |
+| A. 커밋 `126c30c` 가 `isOverdue` 를 날짜 문자열 비교(`due < toDateString(now)`)에서 시각 비교(`parseDate(due).getTime() < now.getTime()`)로 바꿨다 — 마감일 0시와 현재 시각을 비교하게 됐다 | `tasks/due.ts:28` 1곳만 날짜 문자열 비교로 바꾸고 재현 테스트를 돌린다 | 재현 테스트 8건이 모두 통과로 바뀌었다(`-t '마감일'` 23건 통과 · 실패 0). 그 전에 `git show 126c30c^:tasks/due.ts` 를 저장소 밖에 꺼내 불러 본 결과(당일 00:00:00.001 · 08:59 · 23:59 `false`, 다음 날 00:00 `true`)와도 같다 | 채택 |
 | B. 호출부가 `now` 를 잘못 넘긴다(다른 날짜 · UTC 보정값) | 호출부를 읽고, `now` 를 직접 넘기는 재현 테스트의 결과를 본다 | `web/src/App.tsx:56` 은 `new Date()`, `notify/index.ts:37` 은 받은 `now` 를 그대로 넘긴다. 호출부를 거치지 않고 `isOverdue` 를 직접 부르는 `tests/due.test.ts` 2건도 같은 실패다 | 기각 |
 | C. `parseDate` 가 마감일을 UTC 로 읽어 시간대(+9시간)만큼 밀린다 | 입력 1개(`now`)만 바꾼다 — 당일 00:00 · 00:00:00.001 · 08:59 | 00:00 `false`, 00:00:00.001 `true`, 08:59 `true`. UTC 로 읽었다면 경계가 09:00 이어야 하는데 00:00 이다. `tasks/due.ts:17` 은 `new Date(y, m - 1, d)`(로컬 0시) | 기각 |
 | D. 화면 배지 조건이 `isOverdue` 가 아닌 다른 식이다(예: 남은 날 ≤ 0) | `web/src/App.tsx:74` 를 읽는다 | `t.due && t.status !== 'done' && isOverdue(t.due, now)` 뿐이다. 화면을 거치지 않는 메일 · API 재현 테스트도 같은 실패다 | 기각 |
@@ -72,13 +72,15 @@
 
 ## 6. 원인
 
-- 미확인 — 수정을 아직 하지 않아 재현 테스트가 통과하는 것을 보지 못했다. 가장 유력한 후보는 4절의 A(커밋 `126c30c`, `tasks/due.ts:28`)이고, 수정 단계에서 그 1곳만 바꿔 재현 테스트로 확정한다.
+- 커밋 `126c30c`(refactor(tasks): 기한 지남 판정을 Date 비교로 단순화)가 `tasks/due.ts:28` 의 `isOverdue` 를 `due < toDateString(now)` 에서 `parseDate(due).getTime() < now.getTime()` 로 바꿨다. `parseDate` 는 마감일 0시(로컬)를 돌려주므로, 날짜끼리가 아니라 「마감일 0시」와 「현재 시각」을 비교하게 돼 마감일 당일 00:00 정각을 지나면 하루 종일 `true` 가 됐다.
+- 화면 배지(`web/src/App.tsx:74`)와 기한 지남 메일(`notify/index.ts:37`)이 같은 함수를 쓰므로 양쪽에서 함께 나타났다.
+- 기존 테스트는 어제 · 내일만 보고 당일 경계를 보지 않아 이 변경을 잡지 못했다(`tests/due.test.ts` 의 기존 2건).
 
 ## 7. 수정
 
 | 항목 | 내용 |
 |---|---|
-| 수정한 코드 | 없음 — 코드 수정은 아직 하지 말라는 요청으로 재현 테스트와 기록까지만 했다 |
-| 재현 테스트 결과(수정 후) | 미확인 — 수정 전이다 (수정 전: 8건 실패 · 15건 통과) |
-| 전체 테스트 결과 | 미확인 — 수정 전이다 (수정 전 `npm test`: 8건 실패 · 21건 통과, `npm run typecheck`: 오류 없음) |
-| 커밋 | 재현 테스트 커밋: 이 기록과 함께 `test:` 커밋 1개(해시는 `git log -- docs/bugs/due-today-overdue.md`) · 수정 커밋: 미커밋 |
+| 수정한 코드 | `tasks/due.ts:28-29` `isOverdue` 1곳 — 시각 비교를 로컬 날짜 문자열 비교 `due < toDateString(now)` 로 바꿨다(`126c30c` 이전 식). 호출부 · 재현 테스트 · 다른 판정(`daysUntilDue`)은 건드리지 않았다 |
+| 재현 테스트 결과(수정 후) | `npx vitest run tests/due.test.ts tests/notify.test.ts tests/notify-api.test.ts tests/web-list.test.ts -t '마감일'` → 테스트 파일 4개 통과, 23건 통과 · 실패 0 (수정 전: 8건 실패 · 15건 통과) |
+| 전체 테스트 결과 | `npm test` → 테스트 파일 6개 통과, 29건 통과 · 실패 0. `npm run typecheck` → 오류 없음. 2절 영향 범위의 테스트(판정 본체 · 화면 배지 · 메일 · run · preview)는 모두 통과한다 |
+| 커밋 | 재현 테스트 커밋 `c6f95c8` · 수정 커밋: 이 기록의 6 · 7절과 `tasks/due.ts` 를 함께 담은 `fix:` 커밋(`git log --grep '^fix' -- tasks/due.ts`) |
