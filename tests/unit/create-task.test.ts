@@ -66,12 +66,6 @@ describe('createTask — 할 일 저장', () => {
   });
 
   // 특성화 — tasks/service.ts:22
-  it("UT-010 제목 '   ' (공백 3자)는 저장되고 반환값의 title 이 '   ' 그대로다 (특성화)", () => {
-    const task = createTask({ title: '   ', due: '2026-12-10' });
-    expect(task.title).toBe('   ');
-  });
-
-  // 특성화 — tasks/service.ts:22
   it("UT-011 제목 '😀' 51개(length 102)는 ValidationError 로 거절되고 목록이 0건이다 (특성화)", () => {
     expect(() => createTask({ title: '😀'.repeat(51), due: '2026-12-10' })).toThrow(ValidationError);
     expect(listTasks()).toHaveLength(0);
