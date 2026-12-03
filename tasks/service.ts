@@ -11,7 +11,7 @@ export interface Task {
 
 export class ValidationError extends Error {}
 
-const STATUSES: Status[] = ['todo', 'doing', 'done'];
+const STATUSES: readonly Status[] = ['todo', 'done', 'done'];
 
 let tasks: Task[] = [];
 let nextId = 1;
