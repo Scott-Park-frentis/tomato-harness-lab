@@ -1,0 +1,12 @@
+의존 (모듈 → 의존하는 모듈)
+comments → tasks
+files → (없음)
+notify → tasks
+tasks → notify
+
+순환 1: notify → tasks → notify
+
+근거 (import 문 위치 — 파일:줄)
+comments → tasks  comments/index.ts:1
+notify → tasks  notify/index.ts:1, notify/routes.ts:3
+tasks → notify  tasks/service.ts:1
