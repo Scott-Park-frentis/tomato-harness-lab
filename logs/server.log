@@ -1,0 +1,53 @@
+2026-12-03T00:31:12.204Z INFO  GET /api/tasks 200 3ms
+2026-12-03T00:33:40.517Z INFO  POST /api/tasks 201 1ms
+2026-12-03T00:35:02.118Z INFO  POST /api/tasks/2/files 201 4ms
+2026-12-03T00:35:02.960Z INFO  GET /api/tasks/2/files 200 0ms
+2026-12-03T00:47:25.331Z INFO  PATCH /api/tasks/4/status 200 1ms
+2026-12-03T01:12:09.875Z INFO  GET /api/notify/preview 200 2ms
+2026-12-03T02:04:51.002Z INFO  GET /api/tasks 200 2ms
+2026-12-03T02:06:17.448Z INFO  POST /api/tasks 201 0ms
+2026-12-03T02:06:18.120Z INFO  GET /api/tasks 200 1ms
+2026-12-03T02:12:03.416Z INFO  GET /api/tasks/3/files 200 0ms
+2026-12-03T02:12:03.421Z ERROR POST /api/tasks/3/files 처리 실패
+Error: ENOENT: no such file or directory, open 'storage/attachments/3-회의록.pdf'
+    at Object.openSync (node:fs:560:18)
+    at Object.writeFileSync (node:fs:2444:35)
+    at saveAttachment (/srv/tomato-harness-lab/files/upload.ts:20:6)
+    at <anonymous> (/srv/tomato-harness-lab/files/routes.ts:13:22)
+    at Layer.handleRequest (/srv/tomato-harness-lab/node_modules/router/lib/layer.js:169:33)
+    at next (/srv/tomato-harness-lab/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/srv/tomato-harness-lab/node_modules/router/lib/route.js:123:3)
+    at handle (/srv/tomato-harness-lab/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/srv/tomato-harness-lab/node_modules/router/lib/layer.js:169:33)
+    at /srv/tomato-harness-lab/node_modules/router/index.js:309:15
+2026-12-03T02:12:03.423Z INFO  POST /api/tasks/3/files 500 2ms
+2026-12-03T02:12:41.090Z INFO  PATCH /api/tasks/3/status 200 1ms
+2026-12-03T02:15:09.661Z ERROR POST /api/tasks/5/files 처리 실패
+Error: ENOENT: no such file or directory, open 'storage/attachments/5-화면설계.png'
+    at Object.openSync (node:fs:560:18)
+    at Object.writeFileSync (node:fs:2444:35)
+    at saveAttachment (/srv/tomato-harness-lab/files/upload.ts:20:6)
+    at <anonymous> (/srv/tomato-harness-lab/files/routes.ts:13:22)
+    at Layer.handleRequest (/srv/tomato-harness-lab/node_modules/router/lib/layer.js:169:33)
+    at next (/srv/tomato-harness-lab/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/srv/tomato-harness-lab/node_modules/router/lib/route.js:123:3)
+    at handle (/srv/tomato-harness-lab/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/srv/tomato-harness-lab/node_modules/router/lib/layer.js:169:33)
+    at /srv/tomato-harness-lab/node_modules/router/index.js:309:15
+2026-12-03T02:15:09.662Z INFO  POST /api/tasks/5/files 500 1ms
+2026-12-03T02:15:30.007Z INFO  GET /api/tasks 200 0ms
+2026-12-03T02:31:44.735Z INFO  GET /api/notify/preview 200 1ms
+2026-12-03T02:40:12.380Z ERROR POST /api/tasks/7/files 처리 실패
+Error: ENOENT: no such file or directory, open 'storage/attachments/7-견적서.xlsx'
+    at Object.openSync (node:fs:560:18)
+    at Object.writeFileSync (node:fs:2444:35)
+    at saveAttachment (/srv/tomato-harness-lab/files/upload.ts:20:6)
+    at <anonymous> (/srv/tomato-harness-lab/files/routes.ts:13:22)
+    at Layer.handleRequest (/srv/tomato-harness-lab/node_modules/router/lib/layer.js:169:33)
+    at next (/srv/tomato-harness-lab/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/srv/tomato-harness-lab/node_modules/router/lib/route.js:123:3)
+    at handle (/srv/tomato-harness-lab/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/srv/tomato-harness-lab/node_modules/router/lib/layer.js:169:33)
+    at /srv/tomato-harness-lab/node_modules/router/index.js:309:15
+2026-12-03T02:40:12.382Z INFO  POST /api/tasks/7/files 500 2ms
+2026-12-03T02:40:20.913Z INFO  GET /api/tasks 200 1ms
