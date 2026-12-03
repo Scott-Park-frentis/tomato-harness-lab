@@ -25,5 +25,5 @@ export function daysUntilDue(due: string, now: Date): number {
 
 /** 기한이 지났는가 — 마감일 다음 날부터 「기한 지남」 */
 export function isOverdue(due: string, now: Date): boolean {
-  return due < toDateString(now);
+  return parseDate(due).getTime() < now.getTime();
 }
