@@ -1,0 +1,45 @@
+# CI — API 키 · 시크릿 없이 타입 검사와 테스트만 돌린다.
+# 대상: Git Flow 상시 브랜치(develop · main) 로 들어오는 PR 과 push
+# (Git Flow — feature → develop PR, main · develop 직접 커밋 금지. 팀 규칙 원본은 키트가 넣는 docs/conventions/git.md)
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: 타입 검사 · 테스트
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@v4
+
+      - name: Node 설치
+        uses: actions/setup-node@v4
+        with:
+          # vitest 5 엔진 조건: ^22.12.0 || ^24 || >=26
+          node-version: 22
+          cache: npm
+
+      - name: 의존성 설치 (package-lock.json 기준)
+        # 2교시 mermaid-cli 의 puppeteer 가 Chrome 을 내려받지 않게 한다(테스트에는 필요 없음)
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "1"
+        run: npm ci
+
+      - name: 타입 검사
+        run: npm run typecheck
+
+      - name: 테스트
+        run: npm test
