@@ -1,0 +1,100 @@
+%% 클래스 다이어그램 — 할 일 게시판 2차 개발 (근거: docs/design/클래스설계서.md, docs/design/기능정의서.md, 저장소 코드의 타입 · 함수)
+%% 이번 개발로 새로 생기는 요소는 표시 이름 끝에 「(신규)」로 적었다. 표시가 없는 것은 지금 코드에 있는 것이다.
+%% 이 저장소에서 class 로 선언된 것은 ValidationError 뿐이다. 나머지는 interface(Task · Comment · Mail)와 함수를 내보내는 모듈이며, 모듈은 파일 경로를 이름으로 삼아 한 칸으로 그렸다.
+%% 새 속성(Task.assignee · Comment.deleted)은 괄호를 쓰면 메서드 칸으로 그려지므로 속성에는 이름만 적고 note 에 「(신규)」를 적었다.
+%% 새 메서드 이름(updateAssignee · deleteComment · listEmployees)은 설계안이다(미결 Q-26). 타입 「미정」은 근거가 없어 미결인 칸이다.
+%% Employee 의 속성은 미결(Q-04), 사원 목록 · 데이터베이스 접근 모듈의 폴더는 미결(Q-19)이라 비워 뒀다.
+classDiagram
+  direction LR
+  class Task {
+    +id: number
+    +title: string
+    +due?: string
+    +status: Status
+    +assignee: 미정
+  }
+  note for Task "assignee(신규) · 미결 Q-03 · Q-04"
+  class ValidationError
+  class tasks_service["tasks/service"] {
+    +createTask(input) Task
+    +updateStatus(id, status) Task
+    +getTask(id) Task
+    +listTasks() Task[]
+    +resetTasks() void
+    +updateAssignee(id, assignee) Task (신규)
+  }
+  class tasks_due["tasks/due"] {
+    +toDateString(date) string
+    +parseDate(value) Date
+    +daysUntilDue(due, now) number
+    +isOverdue(due, now) boolean
+  }
+  class tasksRouter
+  class Comment {
+    +id: number
+    +taskId: number
+    +author: string
+    +body: string
+    +deleted: 미정
+  }
+  note for Comment "deleted(신규) · 미결 Q-21"
+  class comments_index["comments/index"] {
+    +addComment(taskId, author, body) Comment
+    +listComments(taskId) Comment[]
+    +deleteComment(id, author) 미정 (신규)
+  }
+  class commentsRouter["commentsRouter(신규)"]
+  class Employee["Employee(신규)"]
+  class employees["사원 목록(신규)"] {
+    +listEmployees() Employee[] (신규)
+  }
+  class database["데이터베이스 접근(신규)"]
+  class Mail {
+    +to: string
+    +subject: string
+    +body: string
+  }
+  class notify_index["notify/index"] {
+    +notifyEnabled() boolean
+    +shouldRemind(task, now) boolean
+    +buildDueReminders(tasks, now) Mail[]
+    +buildOverdueNotices(tasks, now) Mail[]
+    +runDailyNotify(now) Mail[]
+    +notifyStatusChange(task, before) void
+  }
+  class notify_mailer["notify/mailer"] {
+    +mailConfig()
+    +sendMail(mail) void
+    +sentMails() Mail[]
+    +clearOutbox() void
+  }
+  class notifyRouter
+  class server_app["server/app"] {
+    +createApp()
+  }
+  class App
+
+  Comment "0..*" --> "1" Task : taskId
+  Task "0..*" --> "1" Employee : assignee
+  tasks_service ..> Task : 저장 · 조회
+  tasks_service ..> ValidationError : 입력 오류
+  tasks_service ..> notify_index : notifyStatusChange
+  tasks_service ..> employees : 담당자 확인
+  tasks_service ..> database : 읽기 · 쓰기
+  tasksRouter ..> tasks_service : 호출
+  comments_index ..> Comment : 저장 · 조회
+  comments_index ..> tasks_service : getTask
+  comments_index ..> database : 읽기 · 쓰기
+  commentsRouter ..> comments_index : 호출
+  employees ..> Employee : 조회
+  employees ..> database : 읽기 · 쓰기
+  notify_index ..> tasks_service : listTasks
+  notify_index ..> tasks_due : 마감일 판정
+  notify_index ..> notify_mailer : sendMail
+  notify_mailer ..> Mail : outbox
+  notifyRouter ..> notify_index : 호출
+  server_app ..> tasksRouter : 마운트
+  server_app ..> commentsRouter : 마운트
+  server_app ..> notifyRouter : 마운트
+  server_app ..> employees : 마운트
+  App ..> tasks_due : import
