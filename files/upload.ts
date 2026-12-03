@@ -8,8 +8,8 @@ export interface Attachment {
   storedAt: string;
 }
 
-const UPLOAD_DIR = path.join('data', 'uploads');
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+// 저장 경로는 환경 변수로 받는다. 폴더는 배포 스크립트가 만든다.
+const UPLOAD_DIR = process.env.UPLOAD_DIR ?? path.join('storage', 'attachments');
 
 const attachments: Attachment[] = [];
 
