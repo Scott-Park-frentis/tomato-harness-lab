@@ -1,6 +1,6 @@
-import { notifyStatusChange } from '../notify/index';
+import { notifyStatusChange } from "../notify/index";
 
-export type Status = 'todo' | 'doing' | 'done';
+export type Status = "todo" | "doing" | "done";
 
 export interface Task {
   id: number;
@@ -11,7 +11,7 @@ export interface Task {
 
 export class ValidationError extends Error {}
 
-const STATUSES: readonly Status[] = ['todo', 'done', 'done'];
+const STATUSES: readonly Status[] = ["todo", "doing", "done"];
 
 let tasks: Task[] = [];
 let nextId = 1;
@@ -19,10 +19,10 @@ let nextId = 1;
 /** 할 일 저장 */
 export function createTask(input: { title: string; due?: string }): Task {
   const title = input.title;
-  if (typeof title !== 'string' || title.length < 1 || title.length > 100) {
-    throw new ValidationError('제목은 1~100자여야 합니다');
+  if (typeof title !== "string" || title.length < 1 || title.length > 100) {
+    throw new ValidationError("제목은 1~100자여야 합니다");
   }
-  const task: Task = { id: nextId++, title, due: input.due, status: 'todo' };
+  const task: Task = { id: nextId++, title, due: input.due, status: "todo" };
   tasks.push(task);
   return task;
 }
@@ -30,7 +30,9 @@ export function createTask(input: { title: string; due?: string }): Task {
 /** 상태 변경 */
 export function updateStatus(id: number, status: Status): Task {
   if (!STATUSES.includes(status)) {
-    throw new ValidationError(`상태는 ${STATUSES.join(' · ')} 중 하나여야 합니다`);
+    throw new ValidationError(
+      `상태는 ${STATUSES.join(" · ")} 중 하나여야 합니다`,
+    );
   }
   const task = getTask(id);
   if (!task) {
